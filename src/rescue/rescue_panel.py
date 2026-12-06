@@ -15,7 +15,7 @@ import sd_trigger
 from serial_com import SerialPort
 from usb_fastboot import Fastboot
 
-ASSETS = Path(r"D:\A7R5\A7R5-RESCUE\assets")
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
 def list_com_ports():

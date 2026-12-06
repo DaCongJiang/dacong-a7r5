@@ -20,7 +20,7 @@
 ## 下载与安装
 
 1. 到 [Releases](https://github.com/1283025422-dot/a7r5-modkit/releases) 下载 `A7R5-Studio-v1.0-win64.zip`；
-2. 解压到**英文路径**（例如 `D:\A7R5-Studio`），不要放中文目录；
+2. 解压到**英文路径**（例如 `D:\Camera-Tool`），不要放中文目录；
 3. 双击 `A7R5 Studio.exe`，弹出“是否允许”点**是**。
    - 如果双击没反应，改双击 `启动.bat`。
 

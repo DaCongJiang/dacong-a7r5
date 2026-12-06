@@ -5,6 +5,7 @@
 界面只负责选择参数、发起固定动作和展示回执；所有设备与固件逻辑都在
 engine/ 里以独立进程运行（bootstrap.py），界面不直接触碰 USB 或相机文件。
 """
+import hashlib
 import json
 import os
 import queue
@@ -47,6 +48,11 @@ RISK = """\
 5. 本 Windows 客户端的固件构建路径与 macOS 版同源并已离线校验；
    USB 安装路径为 Windows 平台移植实现，尚未在实机验收。
    请先运行「设备自检」，确认驱动与接口指纹全部匹配后再执行写入。
+6. 免责声明：本软件按“现状”提供，不附带任何明示或暗示的担保。
+   作者不对因使用本软件造成的设备损坏、数据丢失、保修失效或任何
+   直接/间接损失承担责任。使用即表示你已理解并自愿承担全部风险。
+7. 请遵守当地法律法规与索尼的最终用户许可协议；本软件仅供个人研究，
+   禁止商业用途与二次售卖。
 """
 
 
@@ -234,9 +240,16 @@ class App(tk.Tk):
 
         box3 = ttk.LabelFrame(f, text=" 第 3 步：写入 ")
         box3.grid(row=4, column=0, columnspan=2, sticky="we", pady=4)
-        self.trust_button = ttk.Button(box3, text="安装信任环境（强制，写入 258 扇区）",
-                                       style="Go.TButton", command=self._install_trust)
-        self.trust_button.pack(anchor="w", padx=10, pady=(8, 4))
+        btnrow = ttk.Frame(box3)
+        btnrow.pack(anchor="w", padx=10, pady=(8, 4))
+        self.trust_backup_button = ttk.Button(btnrow, text="备份后刷写（推荐）",
+                                              style="Go.TButton", command=self._install_trust_backup)
+        self.trust_backup_button.pack(side="left")
+        self.trust_button = ttk.Button(btnrow, text="强刷（不备份）", command=self._install_trust)
+        self.trust_button.pack(side="left", padx=8)
+        ttk.Label(box3,
+                  text="「备份后刷写」会先把更新器分区完整备份（约 24 MB，存到本次任务目录），校验通过后才写入 258 个扇区。",
+                  style="Hint.TLabel", justify="left").pack(anchor="w", padx=10)
         self.ack_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(box3, variable=self.ack_var,
                         text="我已阅读风险说明，理解写入可能损坏更新器且没有自动回滚").pack(
@@ -249,7 +262,7 @@ class App(tk.Tk):
         f = ttk.Frame(parent, padding=8)
         try:
             import sys as _sys
-            _sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "rescue"))
+            _sys.path.insert(0, r"D:\\A7R5\\A7R5-RESCUE")
             _sys.path.insert(0, r"D:\\A7R5\\_deps")
             from rescue_panel import RescuePanel
             RescuePanel(f, self._log).pack(fill="both", expand=True)
@@ -498,6 +511,55 @@ class App(tk.Tk):
         self._set_status("自检通过" if good else "自检未就绪")
         self._log("设备自检：" + ("通过" if good else "未就绪"), "ok" if good else "warn")
 
+    def _install_trust_backup(self):
+        if not self._need_admin():
+            return
+        if not self.last_probe or not self.last_probe.get("driver_ready"):
+            messagebox.showwarning("先做自检", "请先运行「设备自检」，确认驱动与接口指纹全部匹配。")
+            return
+        if not self.ack_var.get():
+            messagebox.showwarning("未确认风险", "请先勾选风险确认。")
+            return
+        if not messagebox.askyesno(
+                "备份后刷写",
+                "将先完整备份更新器分区（约 24 MB），校验通过后再写入 258 个扇区。\n\n"
+                "备份期间请保持供电与 USB 连接。继续？",
+                icon="warning"):
+            return
+        job = self._new_job("trust-backup")
+        self._trust_backup_job = job
+        request = dict(kind="backup", run_id=uuid_hex())
+        req_path = job / "request.json"
+        req_path.write_text(json.dumps(request, ensure_ascii=False, indent=2), encoding="utf-8")
+        self._log("开始备份更新器分区（写入前备份）…")
+        self._run_engine(["device", req_path, job], self._trust_backup_done, label="正在备份更新器分区…")
+
+    def _trust_backup_done(self, code, final):
+        job = getattr(self, "_trust_backup_job", None)
+        ok = isinstance(final, dict) and final.get("backup_complete") and final.get("task_complete")
+        if not ok or job is None:
+            self._set_status("备份未完成")
+            self._log("备份未通过，已停止：未写入任何扇区。回执在任务目录。", "err")
+            messagebox.showwarning("备份未完成", "备份未通过，已停止，未写入任何扇区。\n请检查连接与任务目录回执后再试。")
+            return
+        raw = job / str(final.get("backup_relative") or "session/partition1.logical.bin")
+        if not raw.exists():
+            self._log("找不到备份文件：" + str(raw), "err")
+            return
+        sha = hashlib.sha256(raw.read_bytes()).hexdigest()
+        if sha != final.get("backup_sha256"):
+            self._log("备份文件复核不一致，已停止", "err")
+            return
+        manifest = job / "backup-manifest.json"
+        manifest.write_text(json.dumps({
+            "kind": "backup", "task_complete": True, "device_IO": True, "simulation": False,
+            "backup_sha256": sha, "backup_file": str(raw.resolve()),
+            "preload_name": final.get("preload_name"),
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        self._log("备份完成：%s（sha256=%s…）" % (raw.name, sha[:16]), "ok")
+        self._log("备份清单已生成，开始写入信任环境…", "warn")
+        self._start_trust_update(manifest, force=False)
+
     def _install_trust(self):
         if not self._need_admin():
             return
@@ -507,17 +569,22 @@ class App(tk.Tk):
         if not self.ack_var.get():
             messagebox.showwarning("未确认风险", "请先勾选风险确认。")
             return
-        text = ("即将向相机更新器分区写入 258 个扇区（132,096 字节）。\n\n"
+        text = ("强刷模式：不备份，直接向相机更新器分区写入 258 个扇区（132,096 字节）。\n\n"
                 "写入不可原子完成，断电或故障可能使更新器损坏，相机可能无法再启动。\n"
                 "本操作不自动重试、不回滚、不自动清理。\n\n"
                 "确认继续？")
-        if not messagebox.askyesno("最终确认", text, icon="warning"):
+        if not messagebox.askyesno("强刷确认", text, icon="warning"):
             return
+        self._start_trust_update(None, force=True)
+
+    def _start_trust_update(self, manifest, *, force):
         job = self._new_job("trust")
-        request = dict(kind="update", run_id=uuid_hex(), force_install=True)
+        request = dict(kind="update", run_id=uuid_hex(), force_install=bool(force))
+        if manifest is not None:
+            request["backup_manifest"] = str(manifest)
         req_path = job / "request.json"
         req_path.write_text(json.dumps(request, ensure_ascii=False, indent=2), encoding="utf-8")
-        self._log("开始安装信任环境（强制模式，258 扇区）…", "warn")
+        self._log("开始写入信任环境（%s，258 扇区）…" % ("强刷" if force else "已备份"), "warn")
         self._run_engine(["device", req_path, job], self._trust_done, label="正在写入信任环境…")
 
     def _trust_done(self, code, final):

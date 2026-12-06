@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import shutil
 import threading
 import tkinter as tk
@@ -14,7 +15,7 @@ import sd_trigger
 from serial_com import SerialPort
 from usb_fastboot import Fastboot
 
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
+ASSETS = Path(r"D:\A7R5\A7R5-RESCUE\assets")
 
 
 def list_com_ports():
@@ -66,6 +67,8 @@ class RescuePanel(ttk.Frame):
         self.pkg_path = tk.StringVar(value="")
         self.parts = tk.StringVar(value="nflasha2")
         self.sectors = tk.StringVar(value="nflasha2=0xa000")
+        self.no_backup = tk.BooleanVar(value=False)
+        self._backed_up = False
         self._build()
 
     # ---------- UI ----------
@@ -85,21 +88,30 @@ class RescuePanel(ttk.Frame):
         for var in (self.usb1, self.usb2, self.mode):
             ttk.Label(self, textvariable=var).pack(anchor="w")
 
-        box = ttk.LabelFrame(self, text="从 SD 卡恢复（三步）", padding=8)
+        box = ttk.LabelFrame(self, text="救砖流程（检测 → 备份 → SD 刷写 → 自动重启）", padding=8)
         box.pack(fill="x", pady=8)
+
         r1 = ttk.Frame(box)
         r1.pack(anchor="w", pady=2)
-        ttk.Button(r1, text="① 选择固件包", command=self.pick_package).pack(side="left")
-        self.pkg_label = ttk.Label(r1, text="（未选择）", foreground="#666")
-        self.pkg_label.pack(side="left", padx=8)
-        r3 = ttk.Frame(box)
-        r3.pack(anchor="w", pady=2)
-        ttk.Button(r3, text="③ 放进存储卡", command=self.copy_to_card).pack(side="left")
-        ttk.Label(r3, text="自动改名为 BODYDATA.DAT 并校验", foreground="#666").pack(side="left", padx=8)
+        ttk.Button(r1, text="① 检测连接（线/RP2040）", command=self.check).pack(side="left")
+        ttk.Label(r1, text="确认 RP2040 与相机 fastboot 链路", foreground="#666").pack(side="left", padx=8)
+
         r2 = ttk.Frame(box)
         r2.pack(anchor="w", pady=2)
-        ttk.Button(r2, text="② 已放入卡 1，写触发位", command=self.write_trigger).pack(side="left")
-        ttk.Button(r2, text="⚡ 一键救砖（自动）", command=self.one_click).pack(side="left", padx=8)
+        ttk.Button(r2, text="② 备份分区…", command=self.backup_all).pack(side="left")
+        ttk.Checkbutton(r2, text="不备份（跳过此步，不推荐）", variable=self.no_backup).pack(side="left", padx=8)
+
+        r3 = ttk.Frame(box)
+        r3.pack(anchor="w", pady=2)
+        ttk.Button(r3, text="③ 选择固件包", command=self.pick_package).pack(side="left")
+        self.pkg_label = ttk.Label(r3, text="（未选择）", foreground="#666")
+        self.pkg_label.pack(side="left", padx=8)
+        ttk.Button(r3, text="放进存储卡", command=self.copy_to_card).pack(side="left", padx=8)
+
+        r4 = ttk.Frame(box)
+        r4.pack(anchor="w", pady=(6, 2))
+        ttk.Button(r4, text="④ 写触发位并重启，开始救砖", command=self.flash_and_reboot).pack(side="left")
+        ttk.Label(r4, text="写入后相机自动重启，从卡安装固件", foreground="#666").pack(side="left", padx=8)
 
         bk = ttk.LabelFrame(self, text="备份 / 恢复", padding=8)
         bk.pack(fill="x", pady=4)
@@ -213,12 +225,32 @@ class RescuePanel(ttk.Frame):
         self.log("完成，哈希一致" if ok else "哈希不一致！")
         messagebox.showinfo("完成" if ok else "失败", str(dst))
 
-    def one_click(self):
-        if not messagebox.askyesno("一键救砖", "流程：检查固件 → 进 fastboot → 写触发位 → 校验 → 自动重启相机开始从卡更新。\n（请先把 BODYDATA.DAT 放入卡的 SLOT1）继续？"):
+    # ---------- 救砖流程：检测 → 备份 → SD → 重启 ----------
+    def backup_all(self):
+        if self._backed_up and not messagebox.askyesno("再次备份", "本次会话已备份过一次，再备份一份？"):
             return
-        self._bg(self._one_click)
+        out = filedialog.askdirectory(title="备份输出目录")
+        if not out:
+            return
+        self._bg(lambda: self._backup(Path(out)))
 
-    def _one_click(self):
+    def flash_and_reboot(self):
+        if not self.no_backup.get() and not self._backed_up:
+            if not messagebox.askyesno(
+                "尚未备份",
+                "还没有备份分区。\n\n变砖风险由刷写造成，建议先点「② 备份分区…」。\n\n仍要继续（跳过备份）吗？",
+                icon="warning",
+            ):
+                return
+        if not messagebox.askyesno(
+            "开始救砖",
+            "流程：检查固件 → 进 fastboot → 写触发位 → 校验 → 自动重启相机开始从卡更新。\n"
+            "（请先把 BODYDATA.DAT 放入卡的 SLOT1）继续？",
+        ):
+            return
+        self._bg(self._flash_and_reboot)
+
+    def _flash_and_reboot(self):
         port = self.port.get().strip()
         bridge = r5_boot.Bridge(port)
         try:
@@ -303,14 +335,25 @@ class RescuePanel(ttk.Frame):
     def _backup(self, out: Path):
         secs = self._secs()
         fb = Fastboot()
+        manifest = {}
         try:
             for name in self.parts.get().split():
+                if name not in secs:
+                    self.log(f"跳过 {name}：未提供扇区数")
+                    continue
                 self.log(f"读 {name} …")
                 t = out / f"{name}.logical.bin"
                 fb.upload(f"oem partition dump {name} 0 {secs[name]:#x}", t)
-                self.log(f"  {name}: {t.stat().st_size} B")
+                h = hashlib.sha256(t.read_bytes()).hexdigest()
+                manifest[name] = {"file": t.name, "bytes": t.stat().st_size, "sha256": h}
+                self.log(f"  {name}: {t.stat().st_size} B  sha256={h}")
         finally:
             fb.close()
+        if manifest:
+            (out / "backup-manifest.json").write_text(
+                json.dumps({"partitions": manifest}, ensure_ascii=False, indent=2), encoding="utf-8")
+            self._backed_up = True
+            self.log("备份完成，清单已写入 backup-manifest.json")
 
     def restore(self):
         path = filedialog.askopenfilename(title="选择分区备份")

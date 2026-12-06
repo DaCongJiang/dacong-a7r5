@@ -15,7 +15,7 @@ import sd_trigger
 from serial_com import SerialPort
 from usb_fastboot import Fastboot
 
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
+ASSETS = Path(r"D:\A7R5\A7R5-RESCUE\assets")
 
 
 def list_com_ports():
@@ -63,7 +63,7 @@ class RescuePanel(ttk.Frame):
         self.usb1 = tk.StringVar(value="USB 1 (RP2040)：尚未检查")
         self.usb2 = tk.StringVar(value="USB 2 (DATA)：尚未检查")
         self.mode = tk.StringVar(value="相机当前模式：尚未检查")
-        self.board_only = tk.BooleanVar(value=True)
+        self.board_only = tk.BooleanVar(value=False)
         self.pkg_path = tk.StringVar(value="")
         self.parts = tk.StringVar(value="nflasha2")
         self.sectors = tk.StringVar(value="nflasha2=0xa000")
@@ -82,7 +82,6 @@ class RescuePanel(ttk.Frame):
         self.combo = ttk.Combobox(row, textvariable=self.port, values=list_com_ports(), width=10)
         self.combo.pack(side="left")
         ttk.Button(row, text="刷新", width=6, command=self.refresh_ports).pack(side="left", padx=4)
-        ttk.Checkbutton(row, text="仅检查 RP2040", variable=self.board_only).pack(side="left", padx=6)
         ttk.Button(row, text="检查连接", command=self.check).pack(side="left", padx=4)
 
         for var in (self.usb1, self.usb2, self.mode):
@@ -103,10 +102,8 @@ class RescuePanel(ttk.Frame):
 
         r3 = ttk.Frame(box)
         r3.pack(anchor="w", pady=2)
-        ttk.Button(r3, text="③ 选择固件包", command=self.pick_package).pack(side="left")
-        self.pkg_label = ttk.Label(r3, text="（未选择）", foreground="#666")
-        self.pkg_label.pack(side="left", padx=8)
-        ttk.Button(r3, text="放进存储卡", command=self.copy_to_card).pack(side="left", padx=8)
+        ttk.Label(r3, text="③ 把已写入固件的存储卡插入卡槽 1（SLOT 1）").pack(side="left")
+        ttk.Label(r3, text="相机识别到卡后，④ 会自动重启并开始安装", foreground="#666").pack(side="left", padx=8)
 
         r4 = ttk.Frame(box)
         r4.pack(anchor="w", pady=(6, 2))

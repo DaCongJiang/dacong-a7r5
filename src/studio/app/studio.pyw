@@ -249,13 +249,13 @@ class App(tk.Tk):
         f = ttk.Frame(parent, padding=8)
         try:
             import sys as _sys
-            _sys.path.insert(0, r"D:\\A7R5\\A7R5-RESCUE")
+            _sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "rescue"))
             _sys.path.insert(0, r"D:\\A7R5\\_deps")
             from rescue_panel import RescuePanel
             RescuePanel(f, self._log).pack(fill="both", expand=True)
         except Exception as exc:
             ttk.Label(f, text="救砖面板加载失败：" + str(exc), foreground="#c62828").pack(anchor="w")
-            ttk.Label(f, text="可改用 D:\\A7R5\\A7R5-RESCUE\\A7R5Rescue.exe", foreground="#666").pack(anchor="w")
+            ttk.Label(f, text="可改用 src/rescue/rescue_app.py", foreground="#666").pack(anchor="w")
         return f
 
     def _tab_help(self, parent):

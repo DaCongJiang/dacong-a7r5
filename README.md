@@ -1,4 +1,4 @@
-# DaCong（A7R5 Studio）· 索尼 A7 R V 第三方固件工具
+# DaCong A7R5（A7R5 Studio）· 索尼 A7 R V 第三方固件工具
 
 > [!WARNING]
 > **使用前必读 · 免责声明（第 1 遍）**
@@ -83,7 +83,7 @@
 
 | 要做什么 | 入口 |
 |---|---|
-| 下载发布包 | [Releases](https://github.com/1283025422-dot/dacong/releases) |
+| 下载发布包 | [Releases](https://github.com/1283025422-dot/dacong-a7r5/releases) |
 | 操作步骤 | 软件内「使用说明」页 |
 | 救砖流程与接线 | 压缩包 `assets/`、`README-使用说明.txt` |
 | 第三方组件与许可 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |

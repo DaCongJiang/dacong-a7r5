@@ -15,7 +15,7 @@ import sd_trigger
 from serial_com import SerialPort
 from usb_fastboot import Fastboot
 
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
+ASSETS = Path(r"D:\A7R5\A7R5-RESCUE\assets")
 
 
 def list_com_ports():
@@ -107,7 +107,7 @@ class RescuePanel(ttk.Frame):
 
         r4 = ttk.Frame(box)
         r4.pack(anchor="w", pady=(6, 2))
-        ttk.Button(r4, text="④ 写触发位并重启，开始救砖", command=self.flash_and_reboot).pack(side="left")
+        ttk.Button(r4, text="④ 我已放入存储卡，开始刷写", command=self.flash_and_reboot).pack(side="left")
         ttk.Label(r4, text="写入后相机自动重启，从卡安装固件", foreground="#666").pack(side="left", padx=8)
 
         bk = ttk.LabelFrame(self, text="备份 / 恢复", padding=8)

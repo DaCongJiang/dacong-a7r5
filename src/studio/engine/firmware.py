@@ -11,6 +11,10 @@ import native24_preset
 
 KEYS = ('fl23', 'looks', 'ntsc', 'sound')
 
+if not (ROOT / 'keys' / 'research-signing-private.pem').exists():
+    raise ValueError('发布包不含签名私钥：固件构建/签名仅作者可用；救砖、备份、信任环境不受影响')
+
+
 
 def selection(flags):
     if isinstance(flags, dict) and set(flags) == {'native24'} and flags['native24'] is True:

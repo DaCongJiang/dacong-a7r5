@@ -262,7 +262,7 @@ class App(tk.Tk):
         f = ttk.Frame(parent, padding=8)
         try:
             import sys as _sys
-            _sys.path.insert(0, r"D:\\A7R5\\A7R5-RESCUE")
+            _sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "rescue"))
             _sys.path.insert(0, r"D:\\A7R5\\_deps")
             from rescue_panel import RescuePanel
             RescuePanel(f, self._log).pack(fill="both", expand=True)

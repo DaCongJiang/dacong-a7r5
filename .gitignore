@@ -1,0 +1,38 @@
+﻿# --- 本地/构建产物 ---
+__pycache__/
+*.pyc
+*.pyo
+build/
+dist/
+*.spec.bak
+
+# --- 相机固件与备份（严禁提交） ---
+*.DAT
+*.dat
+BODYDATA*
+nflasha*
+cnflasha*
+*.bin
+*.img
+*.raw
+
+# --- 密钥与设备身份（严禁提交） ---
+*.pem
+keys/
+tasks/
+logs/
+*.log
+
+# --- 第三方二进制资产（README 给哈希，用户自备） ---
+assets/fastboot.bin
+assets/uart_boot*.uf2
+src/studio/engine/lib/
+src/studio/engine/site/
+src/studio/engine/templates/*.so
+src/studio/engine/templates/*.arm64
+src/studio/engine/python/
+
+# --- 系统 ---
+Thumbs.db
+desktop.ini
+.DS_Store

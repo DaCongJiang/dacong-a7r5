@@ -1,0 +1,91 @@
+{
+  "run_marker": "d9a7216bc84f305e92a16bd4c7e038f5",
+  "hash_marker": "$6$rounds=10000$Q8j3k9w2s7m4n6p1$6lhx0k3sHAYxFjUD4ABYuT6dSdlSexDMBP7pfUI6UMH90SWvpx1KnSyTj0z8hG9QpTh5sMJMaNo6WyFqvdG04v",
+  "files": {
+    "capture.so": {
+      "sha256": "e488ecde6c5011cc3cb9548fb7c60872ead37467dbb9eabe6274dce12b66a370",
+      "bytes": 16992,
+      "fields": {
+        "run": 19
+      },
+      "configuration_matches_compilation": true,
+      "control_layout": "ram-v2",
+      "capture_format": "ram-16k-v1"
+    },
+    "trust-blank-512.so": {
+      "sha256": "162b527bedb4adf69449cb5d7e38110974dd0656f9b99642896d907473ced630",
+      "bytes": 294480,
+      "fields": {
+        "run": 21
+      },
+      "configuration_matches_compilation": true,
+      "control_layout": "ram-v2"
+    },
+    "trust-installed-boot-hook.so": {
+      "sha256": "c509d29f4d814a91afc862d73bc2323e1418df00f1a3310de66e0855ae5afb6d",
+      "bytes": 294032,
+      "fields": {
+        "run": 21
+      },
+      "configuration_matches_compilation": true,
+      "control_layout": "ram-v2"
+    },
+    "ssh-service.arm64": {
+      "sha256": "6a67c8d950a7b76231baba042d2c82c010c067a64d515f5cfd8b4ea4c441db86",
+      "bytes": 35688,
+      "fields": {
+        "run": 39,
+        "password_hash": 1
+      },
+      "configuration_matches_compilation": true
+    },
+    "ssh-session.arm64": {
+      "sha256": "683026729e4fcc5d283c157795457caf022a32a71b3e4802f8e9b8bc923d9879",
+      "bytes": 11064,
+      "fields": {
+        "run": 7,
+        "password_hash": 0
+      },
+      "configuration_matches_compilation": true
+    },
+    "ssh-libJit.so": {
+      "sha256": "2b03a3c6a5a7c80b64245b0129cad8a6afe61da00b489ab9cbea48d4d953cf82",
+      "bytes": 8560,
+      "fields": {
+        "run": 17,
+        "password_hash": 0
+      },
+      "configuration_matches_compilation": true
+    },
+    "work-probe.so": {
+      "sha256": "c6d3fb9bdddda6106ac7a0f1934f39b0544d41c03916277c90759f388e81b5eb",
+      "bytes": 15896,
+      "fields": {
+        "run": 18
+      },
+      "configuration_matches_compilation": true,
+      "control_layout": "ram-v2"
+    },
+    "capture-cleanup.so": {
+      "sha256": "df12c2f819017d01a9d9a67e46ff5265984d676b379b7f43bab83125d1742d85",
+      "bytes": 20824,
+      "fields": {
+        "run": 27
+      },
+      "configuration_matches_compilation": true,
+      "cleanup_policy": "verified-current-ram-v2"
+    },
+    "trust-force.so": {
+      "sha256": "904d270780cfb87f5cbf76a655a90dc77b4c7cda56eb0c47ac2d65ef7d71498c",
+      "bytes": 297008,
+      "fields": {
+        "run": 21
+      },
+      "configuration_matches_compilation": true,
+      "control_layout": "ram-v2",
+      "force_policy": "fixed-258-v1",
+      "readback_format": "planned-sectors-v2",
+      "resource_policy": "planned-sectors-32m-v1"
+    }
+  }
+}

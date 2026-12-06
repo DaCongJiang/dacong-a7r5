@@ -1,0 +1,114 @@
+{
+  "0000": {
+    "sha256": "8b4f1196257bf69b9991eb2be5f6741bf2cfbfe2687d4a0642b23e5ad60e02f4",
+    "targets": {
+      "components/usr/lib/appFw.so": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7",
+      "components/cpapp-b.bin": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8"
+    }
+  },
+  "0001": {
+    "sha256": "5d192b7eb2fe8dd37da1b0de665f1676bd5fa40438c57cd9dc56932517d03175",
+    "targets": {
+      "components/usr/lib/appFw.so": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7",
+      "components/cpapp-b.bin": "8a5a4e5b4132ba0dd18de64ecee95483d44b1406efeed9d2a78e482001e6a5ee"
+    }
+  },
+  "0010": {
+    "sha256": "d289433e5855d99ea5ddf472c7a3281b711d52e1681b48a426793fbec7dbf1a9",
+    "targets": {
+      "components/usr/lib/appFw.so": "16e754dc386231654090f01e45a3d0240a1f6159a446d7510a67cd0def3678c3",
+      "components/cpapp-b.bin": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8"
+    }
+  },
+  "0011": {
+    "sha256": "559780909643ed70823c5437917be2a8a7f7578ac254038efc03734967e7c83c",
+    "targets": {
+      "components/usr/lib/appFw.so": "16e754dc386231654090f01e45a3d0240a1f6159a446d7510a67cd0def3678c3",
+      "components/cpapp-b.bin": "8a5a4e5b4132ba0dd18de64ecee95483d44b1406efeed9d2a78e482001e6a5ee"
+    }
+  },
+  "0100": {
+    "sha256": "bec10fda1b379f2a535781628231c37c2525d61ba1c38e5b188e0a42da635afd",
+    "targets": {
+      "components/usr/lib/appFw.so": "7876a2129a67b5d52eba99933e355935a7bdc7f49f5a527d01ab044342fe56e7",
+      "components/cpapp-b.bin": "35a9e577715d35a20e7353d78f63544ca7c2e88a4aa7167985b4af075aa8fb28"
+    }
+  },
+  "0101": {
+    "sha256": "7c9b2bf832d2af446321a20bae60b633df6b8db8a68f8d1d0e0c3cdfd92dc834",
+    "targets": {
+      "components/usr/lib/appFw.so": "7876a2129a67b5d52eba99933e355935a7bdc7f49f5a527d01ab044342fe56e7",
+      "components/cpapp-b.bin": "6feda24a6f15980506a25dc4beea5c2f02bb80f53c161b8739fa89367a33d1fb"
+    }
+  },
+  "0110": {
+    "sha256": "7255a997c0d8fd24ae35494909b70de65fc32287326c6c92655d8de2b88243ad",
+    "targets": {
+      "components/usr/lib/appFw.so": "1ac19d57d1120095ca240fe8139c0783fd2d97f47e495681a01e45bd408a3d7f",
+      "components/cpapp-b.bin": "35a9e577715d35a20e7353d78f63544ca7c2e88a4aa7167985b4af075aa8fb28"
+    }
+  },
+  "0111": {
+    "sha256": "375889cff94f2befbe8c64e15c941ff8fb8c453ae5bfac834b0fe2edd9ef15e1",
+    "targets": {
+      "components/usr/lib/appFw.so": "1ac19d57d1120095ca240fe8139c0783fd2d97f47e495681a01e45bd408a3d7f",
+      "components/cpapp-b.bin": "6feda24a6f15980506a25dc4beea5c2f02bb80f53c161b8739fa89367a33d1fb"
+    }
+  },
+  "1000": {
+    "sha256": "00145f2c009dd51060f6b891bffa4adfcedef6bfd45b8eaf3e5cce4b1fa6247f",
+    "targets": {
+      "components/usr/lib/appFw.so": "56bf92a74a1e4af99623eb4221ec0ceed2849f693ceea430934dc52b7e20db54",
+      "components/cpapp-b.bin": "42729bf16174bdc9a95035968a56140a617ba5e73f104dd3f29eabf9cb0ee465"
+    }
+  },
+  "1001": {
+    "sha256": "3037ba539324014172ef97d1c1283d2c35e0bed66fe99451111afc969d2d2863",
+    "targets": {
+      "components/usr/lib/appFw.so": "56bf92a74a1e4af99623eb4221ec0ceed2849f693ceea430934dc52b7e20db54",
+      "components/cpapp-b.bin": "c3ffa146a9c451055220a490a4d82b3ce8ca100b259be30d9d7d2814d3feb94c"
+    }
+  },
+  "1010": {
+    "sha256": "9179286ab5260950a9e8f0c7754b534014c2aa531b217e0583719b4481fe2c8c",
+    "targets": {
+      "components/usr/lib/appFw.so": "dc2166e2e2a345fcb1b4fa7816d6e89c4dc2d28c0fb7cd226ae3bd8bcea422dd",
+      "components/cpapp-b.bin": "42729bf16174bdc9a95035968a56140a617ba5e73f104dd3f29eabf9cb0ee465"
+    }
+  },
+  "1011": {
+    "sha256": "11bfb3d6d9eda76b282b77f7787444ca44df8dd74829eec59be7aefc8f21c6f3",
+    "targets": {
+      "components/usr/lib/appFw.so": "dc2166e2e2a345fcb1b4fa7816d6e89c4dc2d28c0fb7cd226ae3bd8bcea422dd",
+      "components/cpapp-b.bin": "c3ffa146a9c451055220a490a4d82b3ce8ca100b259be30d9d7d2814d3feb94c"
+    }
+  },
+  "1100": {
+    "sha256": "3bc970059e3f2771817352572c32e244b271d2b48ae9b5b6a55b76a928a881dc",
+    "targets": {
+      "components/usr/lib/appFw.so": "516bf2827193cf9a5156ff9151da017b38b6c330d5c28f569ab87e3adf2e0c4b",
+      "components/cpapp-b.bin": "85344adf0e9aca7064acbf9836b7ac80658b84893ef59ae34540a2f18755e0c5"
+    }
+  },
+  "1101": {
+    "sha256": "3ce03e044f8384bceba3f793f2e99c5a97971d63541288bc6108b04c2405abd5",
+    "targets": {
+      "components/usr/lib/appFw.so": "516bf2827193cf9a5156ff9151da017b38b6c330d5c28f569ab87e3adf2e0c4b",
+      "components/cpapp-b.bin": "18b265c589eb4201d3b3680857d897b693d06c6dd491d795dbb3a616d6182e97"
+    }
+  },
+  "1110": {
+    "sha256": "80249398e0881c7c0530bf1b858f0b7cfbe82fa7f1470de8007e3d7302bf0895",
+    "targets": {
+      "components/usr/lib/appFw.so": "d15933ceb5ff9ad0b4f789cbabd6ff0a51526472dd35c90db97196dd227820e9",
+      "components/cpapp-b.bin": "85344adf0e9aca7064acbf9836b7ac80658b84893ef59ae34540a2f18755e0c5"
+    }
+  },
+  "1111": {
+    "sha256": "dcd9d6ea21e46da84012bbdeb648dae62013828b7d4a41d96452a0ed7291e185",
+    "targets": {
+      "components/usr/lib/appFw.so": "d15933ceb5ff9ad0b4f789cbabd6ff0a51526472dd35c90db97196dd227820e9",
+      "components/cpapp-b.bin": "18b265c589eb4201d3b3680857d897b693d06c6dd491d795dbb3a616d6182e97"
+    }
+  }
+}

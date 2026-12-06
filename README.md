@@ -1,4 +1,4 @@
-# A7R5 Studio · 第三方固件工具（Windows）
+# DaCong（A7R5 Studio）· 第三方固件工具（Windows）
 
 面向 **索尼 ILCE-7RM5（A7 R V）** 的第三方固件工具链：信任环境安装、固件包构建与签名、SD 卡刷写、UART/fastboot 救砖。
 

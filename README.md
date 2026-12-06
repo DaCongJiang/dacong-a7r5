@@ -1,112 +1,94 @@
-# A7R5 Studio · 二合一工具箱
+# A7R5 第三方固件刷写工具
 
-面向 **Sony ILCE-7RM5（A7R V）** 的个人非商业研究工具，Windows 平台，包含两个模块：
+给索尼 **A7R V（ILCE-7RM5）** 用户准备的“傻瓜式”刷机工具箱：下载、解压、双击，按界面提示点就行。
 
-- **固件工坊**：固件包解包 / 组件替换 / 重新打包与签名 / 功能补丁；
-- **救砖恢复**：RP2040 UART 桥 → RAM 引导 → fastboot 分区备份 / 写回 / SD 卡触发更新。
-
-> ⚠️ 本项目是**个人研究项目**，与索尼官方无关。免费提供、无任何担保。刷机有变砖风险，请先读完本文的「风险与免责」再动手。
+> ## ⚠️ 免责声明（第 1 遍）
+> 本工具为个人非商业研究项目，与索尼官方无关。刷机有风险，**可能变砖、丢数据、失去保修**，一切后果由使用者自行承担。继续往下看，就表示你接受这一点。
 
 ---
 
-## 目录结构
+## 这是什么
 
-```
-src/
-  studio/          Studio 主程序（tkinter）
-    app/           studio.pyw / 图标 / 启动脚本
-    engine/        固件工坊引擎（打包、签名、补丁、DAT 编解码、设备通信）
-  rescue/          救砖工具（RAM 引导、fastboot、分区读写、SD 触发）
-assets/            接线图、Zadig 预设（第三方二进制资产请自备，见下）
-docs/              使用说明、救砖流程、故障排查
-```
+一个 Windows 小工具，帮你做三件事：
 
-## 功能
+1. **刷第三方固件**：给相机装“信任环境”，之后就能刷用本工具做出来的固件包；
+2. **做固件包**：选官方 4.00 原包，勾想要的功能，点一下就生成新的固件包；
+3. **救砖**：刷坏了、开不了机，用一根自制的小板子把相机救回来。
 
-| 模块 | 功能 | 状态 |
-|---|---|---|
-| 救砖 | RP2040 UART RAM 引导（等 `[mira] fastboot ready`） | ✅ |
-| 救砖 | fastboot 连接检查、版本/分区表读取 | ✅ |
-| 救砖 | 分区只读探测、备份、写回、回读校验 | ✅ |
-| 救砖 | SD 卡触发（写 `nflasha2` 的 dat4 / mode 文件） | ✅ 成功救砖过 |
-| 救砖 | 一键救砖：引导 → 写触发位 → 校验 → **自动重启相机从卡更新** | ✅ |
-| 固件 | 官方更新包解包、组件替换、重新打包 | ✅ |
-| 固件 | 研究签名（自签包，需先安装信任环境） | ✅ |
-| 固件 | 功能补丁（菜单/参数/外观等） | 研究性，部分生效 |
+不需要懂代码，不需要装 Python，下载解压就能用。
 
-## 快速开始
+## 下载与安装
 
-### 1. 仅用救砖工具（推荐先跑这个）
+1. 到 [Releases](https://github.com/1283025422-dot/a7r5-modkit/releases) 下载 `A7R5-Studio-v1.0-win64.zip`；
+2. 解压到**英文路径**（例如 `D:\A7R5-Studio`），不要放中文目录；
+3. 双击 `A7R5 Studio.exe`，弹出“是否允许”点**是**。
+   - 如果双击没反应，改双击 `启动.bat`。
 
-```bat
-cd src\rescue
-python rescue_app.py --help
-python rescue_app.py boot --port COM5
-python rescue_app.py check
-python rescue_app.py backup --output out\bk --partitions nflasha15 nflasha8 --sectors nflasha15=0x31200 nflasha8=0x2d00
-```
+## 第一次使用（照着点）
 
-只依赖 Python 标准库；不需要安装 Studio。
+### 第 1 步：装信任环境（只做一次）
 
-### 2. 运行 Studio
+1. 相机开机 → 用数据线连电脑 → 机身上选「海量存储器 / MSC」；
+2. 打开软件 → **设备维护** → 点「运行设备自检」，看到“通过”；
+3. 点「**备份后刷写（推荐）**」→ 等它先备份、再写入；
+4. 显示“安装完成”就好了。
 
-Studio 需要它的 `engine/`（含打包的 Python 运行时与第三方库）。本仓库只包含**源码**，发布版请自行打包：
+> 装完之后，这台相机**不再接受索尼官方更新包**，只认本工具做的包。
 
-```bat
-python -m PyInstaller "src\rescue\A7R5 Studio.spec"
-```
+### 第 2 步：做固件包
 
-或直接用系统 Python 运行：
+1. 准备一个**官方 4.00 的 `BODYDATA.DAT`**（754,525,608 字节，需要你自己从官方更新包获取）；
+2. 打开软件 → **固件工坊** → 点「选择…」选这个文件；
+3. 勾你想要的功能（不确定就保持默认全勾）；
+4. 点「开始构建固件包」，等它完成；
+5. 把生成的文件改名为 `BODYDATA.DAT`，放进 SD 卡根目录。
 
-```bat
-python src\studio\app\studio.pyw
-```
+### 第 3 步：刷进相机
 
-> 代码里有作者本机的绝对路径（`D:\A7R5\...`），运行前请按你的目录修改：
-> `src\studio\app\studio.pyw`（救砖页签的 import 路径）、`src\rescue\rescue_panel.py`（ASSETS 路径）、
-> `src\studio\engine\profile.json` 等配置。
+1. 卡插回相机（卡槽 1）；
+2. 相机菜单里选「更新」/「软件更新」，等进度条走完；
+3. 相机自动重启，完成。
 
-### 3. 需要自备的第三方资产
+## 刷坏了怎么救（救砖）
 
-仓库**不包含**以下文件（版权原因），请自行获取并校验：
+需要一块 **RP2040 小板**（十几块钱）和一根改装线，接线图在压缩包的 `assets` 文件夹里。
 
-| 文件 | 大小 | SHA-256 |
-|---|---|---|
-| `assets/fastboot.bin`（相机 RAM 载荷） | 29,900 B | `330ac322bd0e40a7bb4974f69a2667e7d59a25e59c1322339690f30a3ceadbdc` |
-| `assets/uart_boot_v1.uf2`（RP2040 桥固件） | 153,088 B | `bfb657ce7d21c1ef7835a4b7574381ec94b4a06e494869380fe1ba2f97a26105` |
+1. 小板刷好 `assets\uart_boot_v1.uf2`；
+2. 按接线图接好线，插到电脑；
+3. 打开软件 → **救砖恢复**：
+   - ① 检测连接
+   - ② 备份分区（强烈建议，别跳过）
+   - ③ 把写好固件的卡插到卡槽 1
+   - ④ 点「我已放入存储卡，开始刷写」
+4. 相机自动重启，开始从卡里装固件。
 
-来源与许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。哈希不一致就不要用。
+> ## ⚠️ 免责声明（第 2 遍）
+> 救砖、刷机都可能失败。**请一定先点「② 备份分区」**。作者不对变砖、数据丢失、保修失效承担任何责任。继续操作即表示你自愿承担全部风险。
 
-## 硬件（救砖）
+## 常见问题
 
-- RP2040 开发板（刷 `uart_boot` UF2）；
-- Sony Multi 15pin 转接：`2→GND`、`7→GP28`、`8→GP29`、`9→GP27`；`A1→+5V`、`A2→D-`、`A3→D+`、`A5→GND`；
-- 接线图见 `assets/wiring.png`、`assets/wiring_app.png`、`assets/A7R5_救砖接线图.png`；
-- 相机进 fastboot 后，用 Zadig 给 `18d1:4ee0` 安装 WinUSB（预设 `assets/zadig.ini`）。
+**Q：双击没反应？**
+A：可能被系统拦了。右键 →「以管理员身份运行」；还不行就双击 `启动.bat`。
 
-## 风险与免责
+**Q：杀毒软件报毒？**
+A：这类打包工具常被误报，加入信任即可。
 
-1. **刷机/写分区可能变砖**，且不一定可逆；请先 `backup` 完整备份。
-2. 安装研究签名信任环境后，**官方更新包将不再被相机接受**（除非恢复原厂更新器）。
-3. 本项目不绕过 BootROM / 安全启动，也不提供任何官方固件。
-4. 使用本项目造成的任何损失由使用者自行承担；作者不对数据丢失、设备损坏、保修失效负责。
-5. 请遵守当地法律与索尼的最终用户许可协议；**仅供个人研究，禁止商业用途**。
+**Q：自检不通过？**
+A：确认相机在「海量存储器 / MSC」模式、数据线正常、驱动装好（压缩包 `assets\zadig.ini` 有预设）。
 
-## 许可证
+**Q：刷完官方包不认了？**
+A：正常。装过信任环境后只认本工具做的包。
 
-代码以 **GNU GPL v3.0** 发布（见 [LICENSE](LICENSE)）。
+**Q：能刷回官方吗？**
+A：可以，但需要先恢复原厂更新器，步骤较麻烦，请先备份。
 
-由于项目包含/参考了 GPL-3.0 与“个人非商业”授权的上游代码，作者在此声明：**本项目仅供个人非商业研究使用**；任何再分发请保留上游署名与许可证，并遵守 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 中的条款。
+## 源码与许可
 
-## 致谢 / 参考项目
+源码在本仓库，采用 **GPL-3.0**。第三方组件与出处见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-- [ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — 索尼相机 USB 协议与固件研究的基础工作
-- [DavidBuchanan314/ILCE-7M4-RE](https://github.com/DavidBuchanan314/ILCE-7M4-RE) — RAM 载荷、RP2040 桥与 `fwtool`
-- [Erlla/sony-a7m4-custom-firmware](https://github.com/Erlla/sony-a7m4-custom-firmware) — 服务模式 / libJit 原生代码执行思路
-- [ArcaneLantern/a7iv-open-gate-test](https://github.com/ArcaneLantern/a7iv-open-gate-test) — open gate 内存补丁思路
-- [Liwenru88/a7r5-rea](https://github.com/Liwenru88/a7r5-rea) — A7R5 fastboot / SD 触发研究
-- [masterflai/pmca-re-reloaded](https://github.com/masterflai/pmca-re-reloaded) — PMCA-RE 的 Rust 重写（降级/救砖参考）
-- [dino2048/zv-e10-toolkit](https://github.com/dino2048/zv-e10-toolkit) — fastboot 刷写工具链参考
-- 以及所有在论坛、B站、闲鱼分享过接线与救砖经验的玩家
+> ## ⚠️ 免责声明（第 3 遍）
+> **刷机有风险，操作需谨慎。** 本工具按“现状”提供，不附带任何担保；作者不对任何直接或间接损失负责。请先备份、再动手；未成年人请在监护人陪同下使用。
 
-详细许可证与出处见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+## 致谢
+
+感谢所有公开分享接线、救砖和固件研究经验的朋友。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

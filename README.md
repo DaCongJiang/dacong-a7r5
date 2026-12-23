@@ -96,6 +96,13 @@
 
 ## 更新日志
 
+### v1.0.2（2026-12-23）
+
+- 修复原厂 4.00 相机没有 `/etc/ld.so.preload` 时「备份后刷写」报 0x10000006 的问题：仅在 `/etc` 与 `/tmp` 的 preload 都只返回 0x10000006 时改用 stock-absent 模板，机内用 stat() 两次确认四条路径 -ENOENT 且父目录身份稳定后才继续；读取成功或其他错误仍按原流程处理。
+- 新增 stock-absent 模板（capture / cleanup / trust，支持 reference-v1、stock-v1 两种前像），保留 v1.0.1 的 40 MiB 内存门槛；可读基线的模板不变。
+- 修正信任写入 43 诊断的 memory_required_kib 核对值 65536 → 40960。
+- 未在实机运行 stock-absent 模板（离线测试见 out_v102_report.md）。
+
 ### v1.0.1（2026-12-19）
 
 - 修复机内可用内存 40–64 MiB 时「备份后刷写」被拒（备份退出码 46 / 信任写入退出码 43）；

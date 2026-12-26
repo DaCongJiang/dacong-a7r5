@@ -96,6 +96,13 @@
 
 ## 更新日志
 
+### v1.0.3（2026-12-26）
+
+- 修复 v1.0.2 stock-absent 清理阶段退出 64：cleanup 模板的 CAPTURE_SUMMARY 补上 ` preload=absent-v1`（与 capture 输出一致），仅重编 `capture-cleanup-stock-absent.so`。
+- 新增逐设备信任路径：整分区前像不在两种固定 profile 时，用 `perdevice_trust.analyze()` 只读校验本次备份并生成该设备自己的 candidate 与 258 行 plan，再用 `trust-profile-template.so` 的占位数据槽即时实例化（固定 zlib 1.2.12）。校验不过仍拒绝。
+- 新模板 `trust-profile-template.so` 由 v1.0.2 stock-absent gate 重编，保留 stock_absence 检查与 40 MiB 门槛。
+- 逐设备模板未实机验证。
+
 ### v1.0.2（2026-12-23）
 
 - 修复原厂 4.00 相机没有 `/etc/ld.so.preload` 时「备份后刷写」报 0x10000006 的问题：仅在 `/etc` 与 `/tmp` 的 preload 都只返回 0x10000006 时改用 stock-absent 模板，机内用 stat() 两次确认四条路径 -ENOENT 且父目录身份稳定后才继续；读取成功或其他错误仍按原流程处理。
